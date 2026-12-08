@@ -2,6 +2,7 @@ import cityCaptured from './Rules/City/captured';
 import cityDestroyed from './Rules/City/destroyed';
 import playerAction from './Rules/Player/action';
 import playerAdded from './Rules/Player/added';
+import playersSeated from './Rules/Players/seated';
 import playerDefeated from './Rules/Player/defeated';
 import playerSpawn from './Rules/Player/spawn';
 import playerTurnStart from './Rules/Player/turn-start';
@@ -40,6 +41,8 @@ export const register = (game: Game): void =>
       game.engine
     ),
     ...playerSpawn(game.rules),
+    // civ-clone/web-renderer#1646
+    ...playersSeated(game.playerResearch, game.rules, game.units, game.rng),
     ...playerTurnStart(game.rules, game.cities, game.units),
     ...playerVisibilityChanged(game.engine),
     ...tileImprovementBuilt(game.players, game.playerWorlds),

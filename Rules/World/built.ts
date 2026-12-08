@@ -39,6 +39,7 @@ import {
   instance as traitRegistryInstance,
 } from '@civ-clone/core-civilization/TraitRegistry';
 import Built from '@civ-clone/core-world/Rules/Built';
+import Client from '@civ-clone/core-client/Client';
 import Effect from '@civ-clone/core-rule/Effect';
 import Food from '@civ-clone/base-terrain-yield-food/Food';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
@@ -47,6 +48,7 @@ import Player from '@civ-clone/core-player/Player';
 import PlayerWorld from '@civ-clone/core-player-world/PlayerWorld';
 import Production from '@civ-clone/base-terrain-yield-production/Production';
 import River from '@civ-clone/base-terrain-river/River';
+import Seated from '../Seated';
 import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import World from '@civ-clone/core-world/World';
 import rankStartTiles from '@civ-clone/base-player/lib/startTiles';
@@ -102,7 +104,22 @@ export const getRules = (
         cityNameRegistry,
         traitRegistry,
         ruleRegistry
-      ).then(() => engine.emit('game:start'));
+      ).then(() => {
+        // Everyone is seated: what a ruleset does for the start as a whole, such as v474.05's help for the poorer
+        //  starts (`Rules/Players/seated`, civ-clone/web-renderer#1646). `finally`, as nothing catches a throw here,
+        //  and the game would never start.
+        try {
+          ruleRegistry.process(
+            Seated,
+            world,
+            (clientRegistry.entries() as Client[]).map(
+              (client: Client): Player => client.player()
+            )
+          );
+        } finally {
+          engine.emit('game:start');
+        }
+      });
     })
   ),
   new Built(
