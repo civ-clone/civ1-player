@@ -29,11 +29,13 @@ import Unit from '@civ-clone/core-unit/Unit';
 import UnitRegistry from '@civ-clone/core-unit/UnitRegistry';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
-import seated, { START_HANDICAP_RULE } from '../Rules/Players/seated';
+import { START_HANDICAP_RULE } from '../RuleIds';
+import seated from '../Rules/Players/seated';
 
 class Bronze extends Advance {}
 class Letters extends Advance {}
 class Pots extends Advance {}
+class Spears extends Advance {}
 class Wheels extends Advance {}
 
 const WIDTH = 40,
@@ -91,7 +93,7 @@ const setUp = async (
   advanceRegistry.register(Bronze, Letters, Pots, Wheels);
   ruleRegistry.register(
     new Created(new Effect((unit: Unit): void => unitRegistry.register(unit))),
-    // Nobody wants Bronze, Letters and Pots are wanted alike, and Wheels a little.
+    // Nobody wants Bronze, Letters and Pots are wanted alike, Wheels a little, and Spears is unwanted outright.
     new AdvanceGrade(
       new Effect(
         (player: Player, AdvanceType: typeof Advance): number =>
@@ -100,6 +102,7 @@ const setUp = async (
             [Letters, 5],
             [Pots, 5],
             [Wheels, 1],
+            [Spears, -1],
           ]).get(AdvanceType) ?? 0
       )
     )
@@ -211,6 +214,13 @@ describe('start handicap', (): void => {
     // Whatever is drawn, an advance nobody wants is still given when it is all there is.
     expect(pickFreeAdvance(player(), [Bronze], ruleRegistry, () => 0)).equal(
       Bronze
+    );
+    // An advance graded below 0 never wins, even listed first with every draw 0, unless it is all there is.
+    expect(
+      pickFreeAdvance(player(), [Spears, Bronze], ruleRegistry, () => 0)
+    ).equal(Bronze);
+    expect(pickFreeAdvance(player(), [Spears], ruleRegistry, () => 0)).equal(
+      Spears
     );
     expect(pickFreeAdvance(player(), [], ruleRegistry, () => 0)).null;
   });

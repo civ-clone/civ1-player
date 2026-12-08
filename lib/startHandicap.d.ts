@@ -30,8 +30,9 @@ export declare const rateStarts: (
 /**
  * The advance v474.05's free-advance function picks before the first turn (civd `ECONOMY.C` 543, which it names
  *  `reduce_attitude`): each advance the player could research draws a whole number below 4 × its grade, the
- *  `AdvanceGrade` rules that apply added together, and the first highest draw wins. One number is drawn for each.
- *  `null` when there is nothing to research.
+ *  `AdvanceGrade` rules that apply added together, and the first highest draw wins. One number is drawn for each. An
+ *  advance graded below 0 never wins, as there, and is only given when every one is. `null` when there is nothing to
+ *  research.
  */
 export declare const pickFreeAdvance: (
   player: Player,
