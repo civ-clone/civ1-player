@@ -215,13 +215,11 @@ describe('start handicap', (): void => {
     expect(pickFreeAdvance(player(), [Bronze], ruleRegistry, () => 0)).equal(
       Bronze
     );
-    // An advance graded below 0 never wins, even listed first with every draw 0, unless it is all there is.
+    // An advance graded below 0 never wins, even listed first with every draw 0, or when it is all there is.
     expect(
       pickFreeAdvance(player(), [Spears, Bronze], ruleRegistry, () => 0)
     ).equal(Bronze);
-    expect(pickFreeAdvance(player(), [Spears], ruleRegistry, () => 0)).equal(
-      Spears
-    );
+    expect(pickFreeAdvance(player(), [Spears], ruleRegistry, () => 0)).null;
     expect(pickFreeAdvance(player(), [], ruleRegistry, () => 0)).null;
   });
 

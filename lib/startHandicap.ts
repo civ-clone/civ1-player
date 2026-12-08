@@ -105,8 +105,8 @@ export const rateStarts = (
  * The advance v474.05's free-advance function picks before the first turn (civd `ECONOMY.C` 543, which it names
  *  `reduce_attitude`): each advance the player could research draws a whole number below 4 × its grade, the
  *  `AdvanceGrade` rules that apply added together, and the first highest draw wins. One number is drawn for each. An
- *  advance graded below 0 never wins, as there, and is only given when every one is. `null` when there is nothing to
- *  research.
+ *  advance graded below 0 never wins, as there. `null` when there is nothing to research, or nothing graded 0 or
+ *  more, and the point then goes ungiven, as there.
  */
 export const pickFreeAdvance = (
   player: Player,
@@ -130,8 +130,7 @@ export const pickFreeAdvance = (
     }
   });
 
-  // Every one of them unwanted: the first, as the point is still owed.
-  return chosen ?? available[0] ?? null;
+  return chosen;
 };
 
 export type StartHandicapDependencies = {
