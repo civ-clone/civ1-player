@@ -19,6 +19,7 @@ const Plains_1 = require("@civ-clone/base-terrain-plains/Plains");
 const PlayerWorld_1 = require("@civ-clone/core-player-world/PlayerWorld");
 const Production_1 = require("@civ-clone/base-terrain-yield-production/Production");
 const River_1 = require("@civ-clone/base-terrain-river/River");
+const Seated_1 = require("../Seated");
 const Trade_1 = require("@civ-clone/base-terrain-yield-trade/Trade");
 const startTiles_1 = require("@civ-clone/base-player/lib/startTiles");
 const seatPlayers_1 = require("@civ-clone/base-player/lib/seatPlayers");
@@ -36,7 +37,17 @@ const getRules = (civilizationRegistry = CivilizationRegistry_1.instance, client
             [Trade_1.default, 1],
         ]);
         engine.emit('world:start-tiles', startingSquares);
-        (0, seatPlayers_1.default)(world, clientRegistry, civilizationRegistry, leaderRegistry, attributeRegistry, cityNameRegistry, traitRegistry, ruleRegistry).then(() => engine.emit('game:start'));
+        (0, seatPlayers_1.default)(world, clientRegistry, civilizationRegistry, leaderRegistry, attributeRegistry, cityNameRegistry, traitRegistry, ruleRegistry).then(() => {
+            // Everyone is seated: what a ruleset does for the start as a whole, such as v474.05's help for the poorer
+            //  starts (`Rules/Players/seated`, civ-clone/web-renderer#1646). `finally`, as nothing catches a throw here,
+            //  and the game would never start.
+            try {
+                ruleRegistry.process(Seated_1.default, world, clientRegistry.entries().map((client) => client.player()));
+            }
+            finally {
+                engine.emit('game:start');
+            }
+        });
     })),
     new Built_1.default('civ1-player:world/built/emit', new Effect_1.default((world) => {
         engine.emit('world:built', world);

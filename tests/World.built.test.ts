@@ -19,6 +19,7 @@ import PlayerWorld from '@civ-clone/core-player-world/PlayerWorld';
 import PlayerWorldRegistry from '@civ-clone/core-player-world/PlayerWorldRegistry';
 import River from '@civ-clone/base-terrain-river/River';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
+import Seated from '../Rules/Seated';
 import Settlers from '@civ-clone/base-unit-settlers/Settlers';
 import Shield from '@civ-clone/base-terrain-feature-shield/Shield';
 import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
@@ -53,10 +54,28 @@ describe('World.built', () => {
       ),
       leaderRegistry = new LeaderRegistry(),
       player = new Player(ruleRegistry),
-      client = new Client(player, () => 0);
+      client = new Client(player, () => 0),
+      seated: [World, Player[], number, boolean][] = [];
+
+    let started = false;
+
+    engine.on('game:start', (): void => {
+      started = true;
+    });
 
     ruleRegistry.register(
       new Created(new Effect((unit) => unitRegistry.register(unit))),
+      // Once everyone has their units, and before the game starts (civ-clone/web-renderer#1646).
+      new Seated(
+        new Effect((world: World, players: Player[]): void => {
+          seated.push([
+            world,
+            players,
+            unitRegistry.getByPlayer(players[0]).length,
+            started,
+          ]);
+        })
+      ),
       ...built(
         civilizationRegistry,
         clientRegistry,
@@ -95,6 +114,8 @@ describe('World.built', () => {
     const [unit] = unitRegistry.getByPlayer(client.player());
 
     expect(unit).instanceof(Settlers);
+    expect(seated).eql([[world, [player], 1, false]]);
+    expect(started).true;
   });
 
   it("keeps a civilization and leader chosen before the world is built, and out of the other players' choice (civ-clone/web-renderer#604)", async (): Promise<void> => {
