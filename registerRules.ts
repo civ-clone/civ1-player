@@ -1,5 +1,4 @@
-import cityCaptured from './Rules/City/captured';
-import cityDestroyed from './Rules/City/destroyed';
+import cityLost from './Rules/City/lost';
 import playerAction from './Rules/Player/action';
 import playerAdded from './Rules/Player/added';
 import playersSeated from './Rules/Players/seated';
@@ -17,14 +16,7 @@ import { Game, defaultGame } from '@civ-clone/core-game';
 
 export const register = (game: Game): void =>
   game.rules.register(
-    ...cityCaptured(
-      game.cities,
-      game.rules,
-      game.units,
-      game.clients,
-      game.players
-    ),
-    ...cityDestroyed(
+    ...cityLost(
       game.cities,
       game.rules,
       game.units,
