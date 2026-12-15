@@ -11,6 +11,7 @@ import AdvanceGrade from '@civ-clone/base-leader-personality/Rules/Player/Advanc
 import AdvanceRegistry from '@civ-clone/core-science/AdvanceRegistry';
 import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
 import Created from '@civ-clone/core-unit/Rules/Created';
+import Engine from '@civ-clone/core-engine/Engine';
 import Effect from '@civ-clone/core-rule/Effect';
 import Generator from './lib/Generator';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
@@ -252,14 +253,33 @@ describe('start handicap', (): void => {
           .getByPlayer(player)
           .complete()
           .map((advance: Advance) => advance.sourceClass()),
-      draws: number[] = [];
+      draws: number[] = [],
+      engine = new Engine(),
+      helped: [Player, boolean, (typeof Advance)[]][] = [];
+
+    engine.on(
+      'player:start-helped',
+      (
+        player: Player,
+        settlers: boolean,
+        advances: (typeof Advance)[]
+      ): void => {
+        helped.push([player, settlers, advances]);
+      }
+    );
 
     ruleRegistry.register(
-      ...seated(playerResearchRegistry, ruleRegistry, unitRegistry, () => {
-        draws.push(0.5);
+      ...seated(
+        playerResearchRegistry,
+        ruleRegistry,
+        unitRegistry,
+        () => {
+          draws.push(0.5);
 
-        return 0.5;
-      })
+          return 0.5;
+        },
+        engine
+      )
     );
 
     expect(ruleRegistry.getById(START_HANDICAP_RULE)).not.null;
@@ -304,6 +324,12 @@ describe('start handicap', (): void => {
 
     // One number for each advance on offer: 4 + 3 + 2 for the three, and 4 for the one.
     expect(draws).length(13);
+
+    // Each civilization that was helped is told what it was given, and no one else is (civ-clone/web-renderer#1781).
+    expect(helped).eql([
+      [three, false, [Letters, Pots, Wheels]],
+      [four, true, [Letters]],
+    ]);
   });
 
   it('says what each civilization was given, and gives nothing when the starts are alike', async (): Promise<void> => {
