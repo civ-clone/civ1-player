@@ -10,6 +10,8 @@ import Settlers from '@civ-clone/base-unit-settlers/Settlers';
 import Tile from '@civ-clone/core-world/Tile';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import World from '@civ-clone/core-world/World';
+import pickByGrade from '@civ-clone/base-leader-personality/lib/pickByGrade';
+import { sum } from '@civ-clone/base-leader-personality/lib/combine';
 import civ1Distance from '@civ-clone/civ1-world/lib/civ1Distance';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import spawnUnits from '@civ-clone/base-player/lib/spawnUnits';
@@ -113,25 +115,13 @@ export const pickFreeAdvance = (
   available: (typeof Advance)[],
   ruleRegistry: RuleRegistry,
   randomNumberGenerator: () => number
-): typeof Advance | null => {
-  let best = -1,
-    chosen: typeof Advance | null = null;
-
-  available.forEach((AdvanceType: typeof Advance): void => {
-    const grade = ruleRegistry
-        .process(AdvanceGrade, player, AdvanceType)
-        .reduce((total: number, grade: number): number => total + grade, 0),
-      draw = Math.floor(randomNumberGenerator() * Math.max(0, grade) * 4);
-
-    // An advance the leader is set against never wins the original's draw, which comes out below nothing.
-    if (grade >= 0 && draw > best) {
-      best = draw;
-      chosen = AdvanceType;
-    }
-  });
-
-  return chosen;
-};
+): typeof Advance | null =>
+  pickByGrade(
+    available,
+    (AdvanceType: typeof Advance): number =>
+      sum(ruleRegistry, AdvanceGrade, player, AdvanceType),
+    randomNumberGenerator
+  );
 
 export type StartHandicapDependencies = {
   playerResearchRegistry: PlayerResearchRegistry;
