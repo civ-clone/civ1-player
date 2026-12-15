@@ -1,3 +1,4 @@
+import { Engine } from '@civ-clone/core-engine/Engine';
 import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
@@ -8,6 +9,7 @@ export declare const getRules: (
   playerResearchRegistry?: PlayerResearchRegistry,
   ruleRegistry?: RuleRegistry,
   unitRegistry?: UnitRegistry,
-  randomNumberGenerator?: () => number
+  randomNumberGenerator?: () => number,
+  engine?: Engine
 ) => Seated[];
 export default getRules;

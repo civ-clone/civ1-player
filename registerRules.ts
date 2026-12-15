@@ -34,7 +34,13 @@ export const register = (game: Game): void =>
     ),
     ...playerSpawn(game.rules),
     // civ-clone/web-renderer#1646
-    ...playersSeated(game.playerResearch, game.rules, game.units, game.rng),
+    ...playersSeated(
+      game.playerResearch,
+      game.rules,
+      game.units,
+      game.rng,
+      game.engine
+    ),
     ...playerTurnStart(game.rules, game.cities, game.units),
     ...playerVisibilityChanged(game.engine),
     ...tileImprovementBuilt(game.players, game.playerWorlds),
