@@ -1,3 +1,8 @@
+// For its side effect, first: its `turn:start` listener runs the turn's `Start` rules (disasters, uprisings, the ranking of
+//  the leader), which v474.05 does between turns, and events are heard in the order they're listened for, so it has to
+//  come before this package's, which starts the first player's turn (civ-clone/web-renderer#2374). A host that registers
+//  the events for a game of its own has to do the same.
+import '@civ-clone/core-turn-based-game/registerEvents';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import playerTurnEnd from './Events/Player/turn-end';
 import playerTurnStart from './Events/Player/turn-start';
