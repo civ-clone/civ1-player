@@ -7,12 +7,10 @@ exports.registerEvents = void 0;
 //  the events for a game of its own has to do the same.
 require("@civ-clone/core-turn-based-game/registerEvents");
 const core_game_1 = require("@civ-clone/core-game");
-const turn_end_1 = require("./Events/Player/turn-end");
-const turn_start_1 = require("./Events/Player/turn-start");
+const playerEvents_1 = require("@civ-clone/base-player/lib/playerEvents");
 const start_1 = require("./Events/Turn/start");
 const registerEvents = (game) => [
-    ...(0, turn_end_1.default)(game.currentPlayers, game.rules, game.engine),
-    ...(0, turn_start_1.default)(game.clients, game.engine, game.rules),
+    ...(0, playerEvents_1.default)(game),
     ...(0, start_1.default)(game.players, game.currentPlayers, game.engine),
 ].forEach(([event, handler]) => game.engine.on(event, handler));
 exports.registerEvents = registerEvents;
